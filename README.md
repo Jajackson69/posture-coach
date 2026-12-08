@@ -4,7 +4,7 @@ A webcam posture coach that **learns your own good posture** and warns you when 
 It is also a research tool: it investigates whether posture and movement are related to a student's
 **self-reported** tiredness. Fontys, minor High Tech AI-Systems.
 
-**Try it:** open the web version (Chrome or Edge), allow the camera, and press *Calibrate*.
+**Try it:** https://jajackson69.github.io/posture-coach/ (Chrome or Edge). Allow the camera, follow the setup checklist and press *Calibrate*.
 The video never leaves your laptop: BlazePose runs inside the browser, and only numbers are used.
 In Chrome or Edge you can also **install it as an app** (the install icon in the address bar).
 

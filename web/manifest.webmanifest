@@ -1,0 +1,14 @@
+{
+  "name": "Posture Coach",
+  "short_name": "Posture Coach",
+  "description": "Learns your good posture with your webcam and warns you when you slouch. Video never leaves your laptop.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14171c",
+  "theme_color": "#2b6cb0",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

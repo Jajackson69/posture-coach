@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Posture Coach</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#2b6cb0">
+</head>
+<body>
+  <header>
+    <h1>Posture Coach</h1>
+    <p class="privacy">Your video never leaves this laptop. Only numbers are used, and nothing is uploaded.</p>
+  </header>
+
+  <main>
+    <!-- Start -->
+    <section id="home">
+      <div class="choices">
+        <button class="choice" id="go-coach">
+          <strong>Coach me</strong>
+          <span>Learns your good posture, warns you when you slouch for a while, and reminds you to take breaks.</span>
+        </button>
+        <button class="choice" id="go-study">
+          <strong>Take part in the study</strong>
+          <span>Help the research: a 45-minute session that records body points (no video) and how tired you feel, sent anonymously.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Study setup -->
+    <section id="setup" hidden>
+      <h2>Study session: information</h2>
+      <div class="info">
+        <p><b>What is this?</b> A study project by Jackson Rognard-Anoma (Fontys, minor High Tech AI-Systems).
+          It looks at whether the way people sit changes when they start to feel tired.</p>
+        <p><b>What you do:</b> sit normally at your laptop for the session and work on a task (on paper or a second screen).
+          Press <kbd>T</kbd> once, as soon as you first feel tired. Every 10 minutes the page asks how sleepy you feel (1–9).</p>
+        <p><b>What is recorded:</b> the positions of 11 body points (head, shoulders, arms) 10 times per second,
+          your T press and your 1–9 answers. <b>No video, no photos, no name.</b> The camera image stays on your laptop.</p>
+        <p><b>Where it goes:</b> the numbers are sent to a private storage on an EU server (Supabase, Frankfurt).
+          Only the researcher can read them. They are used only for this project and deleted when the minor ends.</p>
+        <p><b>Your rights:</b> taking part is voluntary and has no effect on any grade. You can stop at any time
+          without a reason. With your code (shown below) you can ask the researcher to delete your data.</p>
+      </div>
+      <p class="code">Your code: <b id="pcode"></b> <span class="hint">(write it down if you may want your data deleted)</span></p>
+      <form id="setup-form">
+        <label>Session length (minutes)
+          <input id="minutes" type="number" min="5" max="120" value="45" required>
+        </label>
+        <label class="check"><input id="consent" type="checkbox" required>
+          I am 16 or older, I have read the information above, and I agree to take part.</label>
+        <div class="row">
+          <button type="button" class="secondary" id="setup-back">Back</button>
+          <button type="submit">Start</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Camera stage (both modes) -->
+    <section id="stage" hidden>
+      <p id="status" aria-live="polite">Loading…</p>
+      <p id="detail" class="detail"></p>
+      <div id="view">
+        <canvas id="canvas" width="640" height="480"></canvas>
+        <div id="alert" class="banner red" hidden>Straighten up!</div>
+        <div id="stretch" class="banner blue" hidden>
+          <span>Time to stretch: <b id="tip"></b></span>
+          <button id="stretched">Done (S)</button>
+        </div>
+      </div>
+      <div id="bar" hidden><div id="fill"></div><div id="limit"></div></div>
+
+      <div class="row" id="coach-controls" hidden>
+        <button id="calibrate">Calibrate (C)</button>
+        <button class="secondary" id="notify">Notify me when this tab is hidden</button>
+      </div>
+
+      <div id="study-panel" hidden>
+        <p class="clock"><span id="elapsed">0:00</span> / <span id="total">45:00</span></p>
+        <p id="upload" class="hint" aria-live="polite"></p>
+        <button id="tired" class="big">I feel tired (T)</button>
+        <div class="row">
+          <button class="secondary" id="save-now">Download data so far</button>
+          <button class="secondary" id="finish">Finish session</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Karolinska Sleepiness Scale -->
+  <dialog id="kss">
+    <h2>How sleepy do you feel right now?</h2>
+    <p class="hint">Click a number or press 1–9.</p>
+    <div id="kss-options"></div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

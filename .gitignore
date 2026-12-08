@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.task
+# personal recordings and study data never go to GitHub
+posture_log*.csv
+data/
+results/
+*.csv.gz
+*.pptx

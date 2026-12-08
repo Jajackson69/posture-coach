@@ -2,7 +2,7 @@
 import { PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2/vision_bundle.mjs";
 import { Coach, getFeatures, setupChecks, REASON_TEXT, NOSE, L_EAR, R_EAR, L_SHOULDER, R_SHOULDER } from "./coach.js";
 import { StudyRecorder, makeId } from "./study.js";
-import { SUPABASE_URL, SUPABASE_KEY, BUCKET, UPLOAD_EVERY } from "./config.js";
+import { SUPABASE_URL, SUPABASE_KEY, BUCKET, UPLOAD_EVERY, QUESTIONNAIRE_URL, QUESTIONNAIRE_CODE_ENTRY } from "./config.js";
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2/wasm";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task";
@@ -238,13 +238,19 @@ async function finish() {
   ended = true; running = false;
   rec.event(studyTime(), "end");
   video.srcObject?.getTracks().forEach((track) => track.stop());
-  $("tired").disabled = true;
+  $("tired").hidden = true;
   $("finish").disabled = true;
+  if (QUESTIONNAIRE_URL) {
+    const params = new URLSearchParams({ usp: "pp_url", [QUESTIONNAIRE_CODE_ENTRY]: rec.participant });
+    $("questionnaire").href = `${QUESTIONNAIRE_URL}?${params}`;
+    $("questionnaire").hidden = false;
+  }
   setStatus("Session finished. Sending your data…");
   while (uploading) await new Promise((r) => setTimeout(r, 200)); // let a running upload finish first
   if (await upload()) {
     setStatus("Session finished. Thank you!", `Your data was sent. Your code is ${rec.participant}. You can close this page.`);
   } else {
+    $("upload").textContent = "";
     setStatus(SUPABASE_URL ? "Session finished, but the data could not be sent." : "Session finished (test mode, no upload).",
       "A file is being downloaded. Please give it to the researcher.");
     download();

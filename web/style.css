@@ -55,6 +55,8 @@ kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-si
 
 .clock { font-size: 36px; font-variant-numeric: tabular-nums; margin: 16px 0; }
 button.big { font-size: 22px; padding: 18px 28px; }
+a.button { display: inline-block; text-decoration: none; border-radius: 8px; background: var(--accent); color: #fff; }
+a.button.big { font-size: 20px; padding: 16px 24px; margin: 8px 0 16px; }
 button:disabled { opacity: .55; cursor: default; }
 
 dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text);

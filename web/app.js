@@ -1,6 +1,6 @@
 // Browser side: camera, BlazePose, drawing, keys and downloads. The decisions live in coach.js and study.js.
 import { PoseLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2/vision_bundle.mjs";
-import { Coach, getFeatures, REASON_TEXT, NOSE, L_EAR, R_EAR, L_SHOULDER, R_SHOULDER } from "./coach.js";
+import { Coach, getFeatures, setupChecks, REASON_TEXT, NOSE, L_EAR, R_EAR, L_SHOULDER, R_SHOULDER } from "./coach.js";
 import { StudyRecorder, makeId } from "./study.js";
 import { SUPABASE_URL, SUPABASE_KEY, BUCKET, UPLOAD_EVERY } from "./config.js";
 
@@ -50,7 +50,8 @@ async function begin(m) {
   setStatus("Loading the pose model…", "The first time this takes a few seconds.");
   try {
     landmarker ??= await createLandmarker();
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: 640, height: 480, facingMode: "user" }, audio: false }); // front camera on phones
     video.srcObject = stream;
     await video.play();
   } catch (err) {
@@ -60,13 +61,13 @@ async function begin(m) {
     return;
   }
   coach = new Coach(10);
-  if (mode === "coach") {
-    $("coach-controls").hidden = false;
-    setStatus("Press Calibrate, then sit up straight");
-  } else {
+  $("coach-controls").hidden = false;
+  $("notify").hidden = mode !== "coach";
+  setStatus("Set up your camera, then press Calibrate", "Sit upright, as you normally work.");
+  if (mode === "study") {
     t0 = now();
-    rec.event(0, "start");
-    coach.startCalibration(now());
+    // the picture size is needed to turn x and y fractions into true distances and angles in the analysis
+    rec.event(0, "start", `${video.videoWidth}x${video.videoHeight}`);
   }
   running = true;
   loop();
@@ -91,10 +92,21 @@ function loop() {
     const lm = result.landmarks?.[0] ?? null;
     const f = lm ? getFeatures(lm, video.videoWidth, video.videoHeight) : null;
     const color = mode === "coach" ? coachStep(f) : studyStep(lm, f);
+    showChecks(lm);
     draw(lm, f ? color : COLORS.orange);
   }
   // Hidden tabs get no animation frames; a timer keeps the coach working about once per second.
   document.hidden ? setTimeout(loop, 1000) : requestAnimationFrame(loop);
+}
+
+/** The setup checklist, shown until calibration starts. */
+function showChecks(lm) {
+  const visible = coach.calibrator.phase(now()) === "none" && !(mode === "study" && calibrated);
+  $("checks").hidden = !visible;
+  if (!visible) return;
+  const html = setupChecks(lm, video.videoWidth, video.videoHeight)
+    .map((c) => `<li class="${c.ok ? "ok" : ""}">${c.text}</li>`).join("");
+  if ($("checks").innerHTML !== html) $("checks").innerHTML = html; // texts are our own constants
 }
 
 function draw(lm, color) {
@@ -127,7 +139,8 @@ function coachStep(f) {
   $("alert").hidden = !s.alert;
   $("stretch").hidden = !s.tip;
   $("tip").textContent = s.tip ?? "";
-  if (s.phase === "none") setStatus("Press Calibrate, then sit up straight", coach.calibrator.message);
+  if (s.phase === "none") setStatus("Set up your camera, then press Calibrate",
+    coach.calibrator.message || "Sit upright, as you normally work.");
   else if (s.phase === "countdown") setStatus(`Sit up straight… ${Math.ceil(coach.calibrator.secondsLeft(now()))}`);
   else if (s.phase === "recording") setStatus(`Hold still: ${Math.ceil(coach.calibrator.secondsLeft(now()))} s`);
   else if (!f) setStatus("I cannot see your ears and shoulders", "Sit a bit further back.");
@@ -172,6 +185,7 @@ function studyStep(lm, f) {
       calibrated = true;
       rec.event(t, "calibrated");
       $("view").hidden = true; // seeing yourself changes how you sit, so the preview goes away
+      $("coach-controls").hidden = true;
       $("study-panel").hidden = false;
       setStatus("Recording", "Work on your task. Press T as soon as you first feel tired.");
       askKss();
@@ -179,8 +193,8 @@ function studyStep(lm, f) {
       nextUpload = t + UPLOAD_EVERY;
       $("upload").textContent = SUPABASE_URL ? "" : "Test mode: no upload. Use the download button at the end.";
     } else if (phase === "none") {
-      setStatus("Calibration failed", coach.calibrator.message);
-      coach.startCalibration(now()); // try again straight away
+      setStatus("Set up your camera, then press Calibrate",
+        coach.calibrator.message || "Sit upright, as you normally work.");
     } else {
       setStatus(phase === "countdown" ? "Sit upright and look at the screen" : "Hold still",
         `${Math.ceil(coach.calibrator.secondsLeft(now()))} s`);
@@ -282,7 +296,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && calibrated) upload(); // the page may be closed next, so send what we have
 });
 window.addEventListener("beforeunload", (e) => {
-  const safe = ended && (rec.pending() === null || downloaded);
+  const safe = !calibrated || (ended && (rec.pending() === null || downloaded));
   if (mode === "study" && rec && !safe) e.preventDefault(); // do not lose a session by accident
 });
 
@@ -291,7 +305,7 @@ document.addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT") return;
   const k = e.key.toLowerCase();
   if ($("kss").open) { if (k >= "1" && k <= "9") answerKss(Number(k)); return; }
-  if (mode === "coach" && k === "c") coach?.startCalibration(now());
+  if (k === "c" && !calibrated) coach?.startCalibration(now());
   if (mode === "coach" && k === "s") coach?.stretched(now());
   if (mode === "study" && k === "t") markTired();
 });

@@ -35,7 +35,7 @@ WINDOW = 60          # seconds per window
 BASELINE = 120       # the first 2 minutes after calibration = the person's own reference
 BUFFER = 60          # seconds left out on each side of the T press (the exact moment is fuzzy)
 MIN_SEEN = 0.5       # a window needs a person in at least half of its samples
-ASPECT = 4 / 3       # shortcut: x is a fraction of width, y of height; assumes a 4:3 webcam, store the size if cameras differ
+ASPECT = 4 / 3       # only for old files without the picture size; new files store it in the start event ("640x480")
 FEATURES = ["neck", "size", "shoulder_tilt", "head_tilt", "head_side"]
 
 
@@ -83,10 +83,20 @@ def tilt(a, b):
     return np.degrees(np.arctan2(d[:, 1], d[:, 0]))
 
 
-def sample_features(s):
+def aspect_of(events):
+    """Picture width / height from the start event; x and y are fractions of different lengths."""
+    start = events.loc[events["event"] == "start", "value"].dropna()
+    try:
+        w, h = map(float, str(start.iloc[0]).split("x"))
+        return w / h
+    except (IndexError, ValueError):
+        return ASPECT
+
+
+def sample_features(s, aspect=ASPECT):
     """Posture numbers per sample, the same idea as the coach: distances divided by shoulder width."""
     def pt(name):
-        return np.c_[s[f"{name}_x"] * ASPECT, s[f"{name}_y"]]
+        return np.c_[s[f"{name}_x"] * aspect, s[f"{name}_y"]]
     l_sh, r_sh, l_ear, r_ear, nose = pt("l_shoulder"), pt("r_shoulder"), pt("l_ear"), pt("r_ear"), pt("nose")
     width = np.linalg.norm(l_sh - r_sh, axis=1)
     sh_mid, ear_mid = (l_sh + r_sh) / 2, (l_ear + r_ear) / 2
@@ -208,7 +218,7 @@ def run(folder, out):
         if samples["t"].max() < 20 * 60:
             print(f"skip {sid}: shorter than 20 minutes")
             continue
-        f = sample_features(samples)
+        f = sample_features(samples, aspect_of(events))
         if f["neck"].notna().mean() < 0.7:
             print(f"skip {sid}: person not seen in more than 30% of samples")
             continue

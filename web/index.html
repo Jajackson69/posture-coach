@@ -13,7 +13,7 @@
 <body>
   <header>
     <h1>Posture Coach</h1>
-    <p class="privacy">Your video never leaves this laptop. Only numbers are used, and nothing is uploaded.</p>
+    <p class="privacy">Your video never leaves this laptop. Only body-point numbers are used.</p>
   </header>
 
   <main>
@@ -64,6 +64,11 @@
     <section id="stage" hidden>
       <p id="status" aria-live="polite">Loading…</p>
       <p id="detail" class="detail"></p>
+      <ul id="checks" class="checks" aria-label="Camera setup" hidden></ul>
+      <div class="row" id="coach-controls" hidden>
+        <button id="calibrate">Calibrate (C)</button>
+        <button class="secondary" id="notify">Notify me when this tab is hidden</button>
+      </div>
       <div id="view">
         <canvas id="canvas" width="640" height="480"></canvas>
         <div id="alert" class="banner red" hidden>Straighten up!</div>
@@ -73,11 +78,6 @@
         </div>
       </div>
       <div id="bar" hidden><div id="fill"></div><div id="limit"></div></div>
-
-      <div class="row" id="coach-controls" hidden>
-        <button id="calibrate">Calibrate (C)</button>
-        <button class="secondary" id="notify">Notify me when this tab is hidden</button>
-      </div>
 
       <div id="study-panel" hidden>
         <p class="clock"><span id="elapsed">0:00</span> / <span id="total">45:00</span></p>

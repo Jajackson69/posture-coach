@@ -1,7 +1,7 @@
 // Run with: node --test web/tests
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getFeatures, checkPosture, Calibrator, BadPostureTimer, SittingTracker, StretchReminder,
+import { getFeatures, checkPosture, setupChecks, Calibrator, BadPostureTimer, SittingTracker, StretchReminder,
   Coach, STRETCH_TIPS, median } from "../coach.js";
 import { StudyRecorder, COLUMNS, validId, makeId } from "../study.js";
 
@@ -37,6 +37,17 @@ test("each check finds its own problem", () => {
   assert.equal(checkPosture(features({ shoulderDy: 0.06 }), base).reason, "shoulders_uneven");
   assert.equal(checkPosture(features({ headDy: 0.04 }), base).reason, "head_tilted");
   assert.ok(checkPosture(features({ earDrop: 0.005 }), base).score < 0.8); // small moves stay good
+});
+
+test("setup checks pass for a good setup and name the problem otherwise", () => {
+  const ok = (pose) => setupChecks(pose, W, H).every((c) => c.ok);
+  assert.ok(ok(makePose()), JSON.stringify(setupChecks(makePose(), W, H)));
+  const far = setupChecks(makePose({ scale: 0.6 }), W, H);
+  assert.ok(far.some((c) => !c.ok && c.text.includes("closer")));
+  assert.ok(setupChecks(makePose({ scale: 2.4 }), W, H).some((c) => !c.ok && c.text.includes("back")));
+  assert.ok(setupChecks(makePose({ shoulderDy: 0.1 }), W, H).some((c) => !c.ok && c.text.includes("tilted")));
+  assert.ok(!ok(makePose({ visibility: 0.2 })));
+  assert.equal(setupChecks(null, W, H)[0].ok, false);
 });
 
 test("cannot see the person returns null", () => {

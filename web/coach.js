@@ -53,6 +53,30 @@ export function getFeatures(landmarks, width, height) {
   };
 }
 
+/**
+ * Live camera setup checks, shown before calibration, so every person is measured the same way.
+ * Returns [{ ok, text }]. Shoulder width as a fraction of the picture tells the distance:
+ * with a normal laptop webcam, 0.3–0.65 is about 50–90 cm away.
+ */
+export function setupChecks(landmarks, width, height) {
+  if (!landmarks) return [{ ok: false, text: "Sit in front of the camera" }];
+  const p = (i) => landmarks[i];
+  const seen = [L_EAR, R_EAR, L_SHOULDER, R_SHOULDER].every((i) => (p(i).visibility ?? 1) >= MIN_VISIBILITY);
+  const span = Math.abs(p(L_SHOULDER).x - p(R_SHOULDER).x);
+  const centre = (p(L_SHOULDER).x + p(R_SHOULDER).x) / 2;
+  const shY = (p(L_SHOULDER).y + p(R_SHOULDER).y) / 2, earY = (p(L_EAR).y + p(R_EAR).y) / 2;
+  const level = Math.abs(lineTilt([p(L_SHOULDER).x * width, p(L_SHOULDER).y * height],
+    [p(R_SHOULDER).x * width, p(R_SHOULDER).y * height]));
+  return [
+    { ok: seen, text: seen ? "Ears and shoulders visible" : "Show both ears and both shoulders (hair or a hood can hide them; light from the front)" },
+    { ok: span >= 0.3 && span <= 0.65, text: span < 0.3 ? "Move closer to the screen" : span > 0.65 ? "Move back a little" : "Good distance" },
+    { ok: Math.abs(centre - 0.5) <= 0.15, text: Math.abs(centre - 0.5) <= 0.15 ? "Centred" : "Move to the middle of the picture" },
+    { ok: earY >= 0.12 && shY <= 0.85, text: earY < 0.12 ? "Head too high: tilt the screen back or lower the camera"
+      : shY > 0.85 ? "Shoulders too low: tilt the screen forward or raise the laptop" : "Camera height OK" },
+    { ok: level <= 6, text: level <= 6 ? "Camera level" : "Camera or body is tilted: sit square to the screen" },
+  ];
+}
+
 /** Score 0 = same as good posture, 1 = at the bad limit, above 1 = worse. */
 export function checkPosture(f, base) {
   const deviations = {

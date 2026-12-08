@@ -36,6 +36,10 @@ label.check { font-weight: 400; display: flex; gap: 8px; align-items: flex-start
 .code b { font-family: ui-monospace, Consolas, monospace; font-size: 22px; letter-spacing: 1px; }
 kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 13px; }
 
+.checks { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 4px; font-size: 15px; }
+.checks li::before { content: "✗"; display: inline-block; width: 1.4em; font-weight: 700; color: var(--orange); }
+.checks li.ok::before { content: "✓"; color: var(--green); }
+.checks li.ok { color: var(--muted); }
 #status { font-size: 20px; font-weight: 600; margin: 8px 0 0; }
 #view { position: relative; }
 #canvas { width: 100%; height: auto; border-radius: 10px; background: #000; display: block; }

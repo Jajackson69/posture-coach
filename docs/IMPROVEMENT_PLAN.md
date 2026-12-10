@@ -75,7 +75,7 @@ could score well just by learning "late in the session = tired", without using p
 | Duration | 45–60 minutes per participant. Tiredness needs time, so shorter sessions risk nobody pressing T. Same task for everyone. |
 | Start posture | Sit upright, then a 5 s calibration (as now) plus the first 2 minutes as each person's own baseline. |
 | Self-report | T when first feeling tired (+ the optional 1–5 prompt every 10 min). |
-| What is recorded | Raw upper-body BlazePose landmarks (nose, eyes, ears, shoulders, elbows, wrists: x, y, z, visibility) at 10 frames per second, plus the T events and ratings. Everything else is calculated afterwards. |
+| What is recorded | Raw upper-body BlazePose landmarks (nose, eyes, ears, shoulders: x, y, z, visibility; arms left out on teacher feedback) at 10 frames per second, plus the T events and ratings. Everything else is calculated afterwards. |
 | Storage | One CSV per participant (`P01.csv`, ...) plus a metadata file (glasses yes/no, chair type, camera distance, time of day). No names, no video. |
 | Coaching during the study | **Off.** Warnings would make people sit straighter and spoil the data. The app only records. |
 

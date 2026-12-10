@@ -42,7 +42,7 @@ Date, start time, room, light, number of participants, problems (camera, upload,
 ## 5. Data handling
 | What | Rule |
 |---|---|
-| Stored | Body-point coordinates (11 points, 10 per second), T press, 1–9 answers, hidden/visible events. **No video, photos or names.** |
+| Stored | Body-point coordinates (7 points: nose, eyes, ears, shoulders; 10 per second), T press, 1–9 answers, hidden/visible events. **No video, photos or names.** |
 | Where | Supabase storage, EU (Frankfurt), private bucket; only the researcher's account can read it |
 | Copy for analysis | Downloaded to the researcher's Fontys OneDrive, not to a USB stick or personal cloud |
 | Deleting on request | The participant gives their code → delete the folder `sessions/<code>/` |
@@ -58,7 +58,7 @@ Date, start time, room, light, number of participants, problems (camera, upload,
 ## 7. Information sheet text (as on the page, for printing if needed)
 > **What is this?** A study project by Jackson Rognard-Anoma (Fontys, minor High Tech AI-Systems). It looks at whether the way people sit changes when they start to feel tired.
 > **What you do:** sit normally at your laptop for the session and work on a task. Press T once, as soon as you first feel tired. Every 10 minutes the page asks how sleepy you feel (1–9).
-> **What is recorded:** the positions of 11 body points (head, shoulders, arms) 10 times per second, your T press and your 1–9 answers. No video, no photos, no name. The camera image stays on your laptop.
+> **What is recorded:** the positions of 7 body points (nose, eyes, ears, shoulders) 10 times per second, your T press and your 1–9 answers. No video, no photos, no name. The camera image stays on your laptop.
 > **Where it goes:** a private storage on an EU server (Supabase, Frankfurt). Only the researcher can read it. It is used only for this project and deleted when the minor ends.
 > **Your rights:** taking part is voluntary and has no effect on any grade. You can stop at any time without a reason. With your code you can ask the researcher to delete your data.
 >

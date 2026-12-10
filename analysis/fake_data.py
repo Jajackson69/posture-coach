@@ -15,12 +15,12 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-POINTS = ["nose", "l_eye", "r_eye", "l_ear", "r_ear", "l_shoulder", "r_shoulder", "l_elbow", "r_elbow", "l_wrist", "r_wrist"]
+POINTS = ["nose", "l_eye", "r_eye", "l_ear", "r_ear", "l_shoulder", "r_shoulder"]  # same as web/study.js
 COLUMNS = ["participant", "t", "event", "value"] + [f"{p}_{a}" for p in POINTS for a in "xyzv"]
 # Upright positions (x, y) as fractions of the picture, roughly a person facing a laptop webcam
 BASE = {"nose": (0.50, 0.40), "l_eye": (0.53, 0.36), "r_eye": (0.47, 0.36), "l_ear": (0.57, 0.38), "r_ear": (0.43, 0.38),
-        "l_shoulder": (0.66, 0.66), "r_shoulder": (0.34, 0.66), "l_elbow": (0.72, 0.90), "r_elbow": (0.28, 0.90),
-        "l_wrist": (0.62, 0.98), "r_wrist": (0.38, 0.98)}
+        "l_shoulder": (0.66, 0.66), "r_shoulder": (0.34, 0.66)}
+EMPTY = len(POINTS) * 4  # blank landmark cells on an event row
 HEAD = {"nose", "l_eye", "r_eye", "l_ear", "r_ear"}
 
 
@@ -32,7 +32,7 @@ def session(code, minutes, effect, rng):
     sink = 0.035 * after * rng.uniform(0.6, 1.4)                             # head sinks a little
     wobble = 0.004 + 0.006 * after                                           # more fidgeting
     drift = np.cumsum(rng.normal(0, 1, (n, 2)), axis=0) * 0.00003            # slow random drift for everyone
-    rows = [[code, 0.0, "start", ""] + [""] * 44, [code, 8.0, "calibrated", ""] + [""] * 44]
+    rows = [[code, 0.0, "start", ""] + [""] * EMPTY, [code, 8.0, "calibrated", ""] + [""] * EMPTY]
     for i in range(n):
         vals = []
         for p in POINTS:
@@ -43,10 +43,10 @@ def session(code, minutes, effect, rng):
         rows.append([code, round(8 + t[i], 2), "", ""] + vals)
     for k in range(0, minutes, 10):                                           # 1-9 answers every 10 minutes
         sleepy = 3 + (4 if tired_at and k * 60 > tired_at else 0) + rng.integers(-1, 2)
-        rows.append([code, 8 + k * 60 + 1, "kss", int(np.clip(sleepy, 1, 9))] + [""] * 44)
+        rows.append([code, 8 + k * 60 + 1, "kss", int(np.clip(sleepy, 1, 9))] + [""] * EMPTY)
     if tired_at:
-        rows.append([code, round(8 + tired_at, 2), "tired", ""] + [""] * 44)
-    rows.append([code, 8 + minutes * 60, "end", ""] + [""] * 44)
+        rows.append([code, round(8 + tired_at, 2), "tired", ""] + [""] * EMPTY)
+    rows.append([code, 8 + minutes * 60, "end", ""] + [""] * EMPTY)
     rows.sort(key=lambda r: r[1])
     return rows
 

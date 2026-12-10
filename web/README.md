@@ -58,8 +58,9 @@ repeats rows between uploads.
 
 ## What students see
 
-- **Coach me:** calibration, a live posture bar, a warning after 10 s of bad posture, a stretch tip after 30 minutes
-  without a break, and optional notifications while the tab is hidden.
+- **Coach me:** calibration, a live posture bar, a warning after 10 s of bad posture (soft chime, tab title,
+  and a notification when the page is not in front), a reminder every minute while it lasts, and a stretch tip after
+  30 minutes without a break. The camera picture hides 30 s after calibration ("Show camera" brings it back).
 - **Take part in the study:**
   1. The information sheet, an automatic anonymous code, and consent (16+).
   2. A 5-second calibration.

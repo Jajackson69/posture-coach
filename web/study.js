@@ -1,10 +1,8 @@
 // Study recorder: keeps upper-body points at a fixed rate plus self-report events, and writes the CSV.
 // No browser code here, so it can be tested with node. Times are seconds since the recording started.
 
-export const POINTS = {
-  nose: 0, l_eye: 2, r_eye: 5, l_ear: 7, r_ear: 8, l_shoulder: 11, r_shoulder: 12,
-  l_elbow: 13, r_elbow: 14, l_wrist: 15, r_wrist: 16,
-};
+// Only the head and shoulders: the posture features use nothing else, and arms are often out of the picture
+export const POINTS = { nose: 0, l_eye: 2, r_eye: 5, l_ear: 7, r_ear: 8, l_shoulder: 11, r_shoulder: 12 };
 export const COLUMNS = ["participant", "t", "event", "value",
   ...Object.keys(POINTS).flatMap((n) => ["x", "y", "z", "v"].map((a) => `${n}_${a}`))];
 export const EVENTS = ["start", "calibrated", "tired", "kss", "hidden", "visible", "end"];

@@ -39,7 +39,7 @@
           It looks at whether the way people sit changes when they start to feel tired.</p>
         <p><b>What you do:</b> sit normally at your laptop for the session and work on a task (on paper or a second screen).
           Press <kbd>T</kbd> once, as soon as you first feel tired. Every 10 minutes the page asks how sleepy you feel (1–9).</p>
-        <p><b>What is recorded:</b> the positions of 11 body points (head, shoulders, arms) 10 times per second,
+        <p><b>What is recorded:</b> the positions of 7 body points (nose, eyes, ears, shoulders) 10 times per second,
           your T press and your 1–9 answers. <b>No video, no photos, no name.</b> The camera image stays on your laptop.</p>
         <p><b>Where it goes:</b> the numbers are sent to a private storage on an EU server (Supabase, Frankfurt).
           Only the researcher can read them. They are used only for this project and deleted when the minor ends.</p>
@@ -67,10 +67,13 @@
       <ul id="checks" class="checks" aria-label="Camera setup" hidden></ul>
       <div class="row" id="coach-controls" hidden>
         <button id="calibrate">Calibrate (C)</button>
-        <button class="secondary" id="notify">Notify me when this tab is hidden</button>
+        <button class="secondary" id="show-camera" hidden>Show camera</button>
+        <button class="secondary" id="notify">Turn on notifications</button>
       </div>
       <div id="view">
         <canvas id="canvas" width="640" height="480"></canvas>
+        <p id="camera-off-text">The camera picture is hidden, so it does not distract you.<br>
+          Posture Coach is still watching your posture.</p>
         <div id="alert" class="banner red" hidden>Straighten up!</div>
         <div id="stretch" class="banner blue" hidden>
           <span>Time to stretch: <b id="tip"></b></span>

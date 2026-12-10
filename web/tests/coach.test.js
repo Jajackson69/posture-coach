@@ -120,6 +120,7 @@ test("study recorder: 10 samples per second, events and CSV shape", () => {
   assert.equal(r.tiredAt, 1.5);                       // the first press is the label
   const lines = r.toCSV().trim().split("\n");
   assert.equal(lines[0], COLUMNS.join(","));
+  assert.ok(!/elbow|wrist/.test(lines[0]), "arms are not recorded");
   assert.ok(lines.every((l) => l.split(",").length === COLUMNS.length));
   assert.ok(lines.some((l) => l.startsWith("P07,1.8,kss,7,")));
   assert.throws(() => r.event(2, "nap"));

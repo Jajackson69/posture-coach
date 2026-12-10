@@ -18,7 +18,9 @@ const ctx = $("canvas").getContext("2d");
 
 let landmarker = null, mode = null, coach = null, running = false;
 let rec = null, t0 = 0, total = 0, calibrated = false, nextKss = Infinity, ended = false, downloaded = false;
-let lastAlert = false, lastTip = null;
+let lastAlert = false, lastTip = null, nextReminder = 0, cameraUntil = 0, audio = null;
+const REMIND_EVERY = 60;   // seconds between reminders while the posture stays bad
+const CAMERA_AFTER = 30;   // seconds the camera picture stays visible after calibration
 let pcode = null, supabase = null, uploading = false, nextUpload = Infinity, sessionStamp = "";
 
 const now = () => performance.now() / 1000;
@@ -85,6 +87,19 @@ const make = (files, delegate) => PoseLandmarker.createFromOptions(files, {
   baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: "VIDEO", numPoses: 1 });
 
 // ---------- main loop ----------
+// Visible page: one step per animation frame. Hidden page: no frames, and Chrome slows page timers to once a
+// minute after 5 minutes, so a worker (whose timers keep running) ticks the coach once per second instead.
+let framePending = false;
+const ticker = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 1000)"], { type: "text/javascript" })));
+ticker.onmessage = () => { if (document.hidden) loop(); };
+document.addEventListener("visibilitychange", () => schedule());
+
+function schedule() {
+  if (framePending || document.hidden || !running) return;
+  framePending = true;
+  requestAnimationFrame(() => { framePending = false; loop(); });
+}
+
 function loop() {
   if (!running) return;
   if (video.readyState >= 2) {
@@ -93,10 +108,9 @@ function loop() {
     const f = lm ? getFeatures(lm, video.videoWidth, video.videoHeight) : null;
     const color = mode === "coach" ? coachStep(f) : studyStep(lm, f);
     showChecks(lm);
-    draw(lm, f ? color : COLORS.orange);
+    if (!$("view").classList.contains("camera-off") && !document.hidden) draw(lm, f ? color : COLORS.orange);
   }
-  // Hidden tabs get no animation frames; a timer keeps the coach working about once per second.
-  document.hidden ? setTimeout(loop, 1000) : requestAnimationFrame(loop);
+  schedule();
 }
 
 /** The setup checklist, shown until calibration starts. */
@@ -133,8 +147,13 @@ function draw(lm, color) {
 
 // ---------- coach mode ----------
 function coachStep(f) {
+  const wasReady = coach.prevPhase === "ready";
   const s = coach.step(now(), f);
   const ready = s.phase === "ready";
+  if (ready && !wasReady) cameraUntil = now() + CAMERA_AFTER;
+  // The camera picture goes away after calibration: seeing yourself changes how you sit, and distracts
+  $("view").classList.toggle("camera-off", ready && now() >= cameraUntil);
+  $("show-camera").hidden = !ready || now() < cameraUntil;
   $("bar").hidden = !ready || !f;
   $("alert").hidden = !s.alert;
   $("stretch").hidden = !s.tip;
@@ -154,25 +173,64 @@ function coachStep(f) {
     $("fill").style.width = `${fill * 100}%`;
     $("fill").style.background = s.score < 0.8 ? COLORS.green : s.score < 1 ? COLORS.yellow : COLORS.red;
   }
-  if (document.hidden) {
-    if (s.alert && !lastAlert) notify("Straighten up!", REASON_TEXT[s.reason]);
-    if (s.tip && s.tip !== lastTip) notify("Time to stretch", s.tip);
+  // Warning: at the start and then every minute while it lasts; a sound, the tab title, and a
+  // notification whenever the page is not in front (hidden tab OR another window on top)
+  if (s.alert && (!lastAlert || now() >= nextReminder)) {
+    const minutes = Math.floor(s.badSeconds / 60);
+    const text = minutes ? `Still in a bad posture: ${minutes} min` : "Straighten up!";
+    $("alert").textContent = text;
+    chime();
+    const reason = REASON_TEXT[s.reason];
+    if (away()) notify(text, `${reason[0].toUpperCase()}${reason.slice(1)}.`); // "You lean toward the screen."
+    nextReminder = now() + REMIND_EVERY;
   }
+  if (!s.alert) $("alert").textContent = "Straighten up!";
+  document.title = s.alert ? "⚠ Straighten up! · Posture Coach" : "Posture Coach";
+  if (s.tip && s.tip !== lastTip) { chime(); if (away()) notify("Time to stretch", s.tip); }
   lastAlert = s.alert; lastTip = s.tip;
   if (!ready) return COLORS.green;
   return s.alert ? COLORS.red : s.score < 0.8 ? COLORS.green : s.score < 1 ? COLORS.yellow : COLORS.orange;
 }
 
+const away = () => document.hidden || !document.hasFocus();
+
 function notify(title, body) {
-  if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body });
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  // one tag: a new warning replaces the old one instead of piling up; renotify makes it pop again
+  new Notification(title, { body, tag: "posture-coach", renotify: true, icon: "icon-192.png" });
 }
 
-$("calibrate").onclick = () => coach?.startCalibration(now());
+/** A soft two-note chime (no sound file needed). Browsers only allow sound after a click, see unlockSound. */
+function chime() {
+  if (!audio || audio.state !== "running") return;
+  const t = audio.currentTime;
+  for (const [freq, at] of [[660, 0], [880, 0.18]]) {
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, t + at);
+    gain.gain.linearRampToValueAtTime(0.12, t + at + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + at + 0.5);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t + at); osc.stop(t + at + 0.55);
+  }
+}
+function unlockSound() {
+  audio ??= new AudioContext();
+  audio.resume();
+}
+
+function calibrate() {
+  unlockSound();
+  coach?.startCalibration(now());
+}
+$("calibrate").onclick = calibrate;
 $("stretched").onclick = () => coach?.stretched(now());
+$("show-camera").onclick = () => { cameraUntil = now() + 15; };
 $("notify").onclick = async () => {
   if (!("Notification" in window)) return alert("This browser cannot show notifications.");
   const p = await Notification.requestPermission();
-  $("notify").textContent = p === "granted" ? "Notifications on" : "Notifications blocked";
+  $("notify").textContent = p === "granted" ? "Notifications on" : "Notifications blocked (allow them in the address bar)";
+  if (p === "granted") notify("Notifications are on", "You will get a message like this when your posture needs attention.");
 };
 
 // ---------- study mode ----------
@@ -311,7 +369,7 @@ document.addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT") return;
   const k = e.key.toLowerCase();
   if ($("kss").open) { if (k >= "1" && k <= "9") answerKss(Number(k)); return; }
-  if (k === "c" && !calibrated) coach?.startCalibration(now());
+  if (k === "c" && !calibrated) calibrate();
   if (mode === "coach" && k === "s") coach?.stretched(now());
   if (mode === "study" && k === "t") markTired();
 });

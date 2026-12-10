@@ -17,7 +17,7 @@ video.playsInline = true; video.muted = true;
 const ctx = $("canvas").getContext("2d");
 
 let landmarker = null, mode = null, coach = null, running = false;
-let rec = null, t0 = 0, total = 0, calibrated = false, nextKss = Infinity, ended = false, downloaded = false;
+let rec = null, t0 = 0, total = 0, calibratedAt = 0, calibrated = false, nextKss = Infinity, ended = false, downloaded = false;
 let lastAlert = false, lastTip = null, nextReminder = 0, cameraUntil = 0, audio = null;
 const REMIND_EVERY = 60;   // seconds between reminders while the posture stays bad
 const CAMERA_AFTER = 30;   // seconds the camera picture stays visible after calibration
@@ -28,6 +28,11 @@ const studyTime = () => now() - t0;
 const show = (id) => ["home", "setup", "stage"].forEach((s) => ($(s).hidden = s !== id));
 const setStatus = (text, detail = "") => { $("status").textContent = text; $("detail").textContent = detail; };
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+// Local date and time like 2026-12-10T14-33-05 (toISOString alone gives UTC, an hour off in the Netherlands)
+const localStamp = () => {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace(/:/g, "-");
+};
 
 // ---------- start ----------
 $("go-coach").onclick = () => begin("coach");
@@ -40,7 +45,7 @@ $("setup-back").onclick = () => show("home");
 $("setup-form").onsubmit = (e) => {
   e.preventDefault();
   rec = new StudyRecorder(pcode);
-  sessionStamp = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
+  sessionStamp = localStamp();
   total = Number($("minutes").value) * 60;
   $("total").textContent = clock(total);
   begin("study");
@@ -168,7 +173,7 @@ function coachStep(f) {
     if (s.score < 0.8) setStatus("Good posture");
     else if (s.score < 1) setStatus(`Careful: ${reason}`);
     else setStatus(`Bad posture (${Math.round(s.badSeconds)} s): ${reason}`);
-    $("detail").textContent = `Sitting ${Math.round(s.sittingMinutes)} min since your last break`;
+    $("detail").textContent = `Sitting ${Math.floor(s.sittingMinutes)} min since your last break`;
     const fill = Math.min(s.score, 1.5) / 1.5;
     $("fill").style.width = `${fill * 100}%`;
     $("fill").style.background = s.score < 0.8 ? COLORS.green : s.score < 1 ? COLORS.yellow : COLORS.red;
@@ -241,6 +246,7 @@ function studyStep(lm, f) {
     const phase = coach.calibrator.update(f, now());
     if (phase === "ready") {
       calibrated = true;
+      calibratedAt = t; // the session clock and its length count from here, not from the camera setup
       rec.event(t, "calibrated");
       $("view").hidden = true; // seeing yourself changes how you sit, so the preview goes away
       $("coach-controls").hidden = true;
@@ -259,10 +265,10 @@ function studyStep(lm, f) {
     }
     return COLORS.green;
   }
-  $("elapsed").textContent = clock(t);
+  $("elapsed").textContent = clock(t - calibratedAt);
   if (t >= nextKss && !$("kss").open) { askKss(); nextKss += KSS_EVERY; }
   if (t >= nextUpload) { nextUpload = t + UPLOAD_EVERY; upload(); }
-  if (t >= total) finish();
+  if (t - calibratedAt >= total) finish();
   return COLORS.green;
 }
 
@@ -332,7 +338,7 @@ async function upload() {
     const { error } = await supabase.storage.from(BUCKET).upload(name, gz, { contentType: "application/gzip", upsert: false });
     if (error) throw error;
     rec.markSent(p.upto);
-    $("upload").textContent = `Data saved to the study (${clock(studyTime())}) ✓`;
+    $("upload").textContent = `Data saved to the study (${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}) ✓`;
     return rec.pending() === null;
   } catch (err) {
     console.warn("Upload failed", err);
@@ -347,7 +353,7 @@ function download() {
   const blob = new Blob([rec.toCSV()], { type: "text/csv" });
   const a = Object.assign(document.createElement("a"), {
     href: URL.createObjectURL(blob),
-    download: `${rec.participant}_${new Date().toISOString().slice(0, 16).replace(":", "-")}.csv`,
+    download: `${rec.participant}_${localStamp().slice(0, 16)}.csv`,
   });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000); // revoking at once can cancel the download

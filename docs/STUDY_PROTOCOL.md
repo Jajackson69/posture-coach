@@ -7,7 +7,7 @@
 ## 1. Before the session
 - [ ] Teacher approval for running the session in class. Ask whether Fontys needs an ethics check.
 - [ ] Supabase and the website set up and tested (`web/README.md`).
-- [ ] Invite the class. The message says: voluntary, anonymous, about 50 minutes, no effect on any grade.
+- [ ] Invite the class. The message says: voluntary, under a code instead of a name, about 50 minutes, no effect on any grade.
 - [ ] Prepare the **task on paper**: the same reading text and questions for everyone. The laptop screen must keep the study page visible.
 
 ## 2. Setup (the same for everyone)
@@ -58,7 +58,7 @@ Date, start time, room, light, number of participants, problems (camera, upload,
 ## 7. Information sheet text (as on the page, for printing if needed)
 > **What is this?** A study project by Jackson Rognard-Anoma (Fontys, minor High Tech AI-Systems). It looks at whether the way people sit changes when they start to feel tired.
 > **What you do:** sit normally at your laptop for the session and work on a task. Press T once, as soon as you first feel tired. Every 10 minutes the page asks how sleepy you feel (1–9).
-> **What is recorded:** the positions of 7 body points (nose, eyes, ears, shoulders) 10 times per second, your T press and your 1–9 answers. No video, no photos, no name. The camera image stays on your laptop.
+> **What is recorded:** the positions of 7 body points (nose, eyes, ears, shoulders) 10 times per second, your T press and your 1–9 answers. No video, no photos, no name. The camera image stays on your laptop. Your data is stored under a code instead of your name (this is called pseudonymous).
 > **Where it goes:** a private storage on an EU server (Supabase, Frankfurt). Only the researcher can read it. It is used only for this project and deleted when the minor ends.
 > **Your rights:** taking part is voluntary and has no effect on any grade. You can stop at any time without a reason. With your code you can ask the researcher to delete your data.
 >

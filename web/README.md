@@ -62,7 +62,7 @@ repeats rows between uploads.
   and a notification when the page is not in front), a reminder every minute while it lasts, and a stretch tip after
   30 minutes without a break. The camera picture hides 30 s after calibration ("Show camera" brings it back).
 - **Take part in the study:**
-  1. The information sheet, an automatic anonymous code, and consent (16+).
+  1. The information sheet, an automatic code instead of a name, and consent (16+).
   2. A 5-second calibration.
   3. The camera preview is hidden, and they press **T** when they first feel tired.
   4. A 1–9 sleepiness question every 10 minutes.

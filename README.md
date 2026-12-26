@@ -29,7 +29,7 @@ A short movement (picking up a coffee) is ignored. The warning comes only after 
 
 | Folder / file | What it is |
 |---|---|
-| `web/` | The browser app: coach mode and study mode (tiredness self-report, anonymous upload). See `web/README.md`. |
+| `web/` | The browser app: coach mode and study mode (tiredness self-report, upload under a code). See `web/README.md`. |
 | `posture_coach.py` | The original desktop app (Python + OpenCV + MediaPipe), with an adaptive coach and a fixed coach for comparison |
 | `analysis/` | Study data → 60 s windows → statistics → models, tested leave-one-participant-out |
 | `docs/` | Improvement plan, build plan, study protocol |

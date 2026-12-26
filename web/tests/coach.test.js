@@ -126,7 +126,7 @@ test("study recorder: 10 samples per second, events and CSV shape", () => {
   assert.throws(() => r.event(2, "nap"));
 });
 
-test("anonymous codes and upload parts never lose or repeat rows", () => {
+test("participant codes and upload parts never lose or repeat rows", () => {
   const id = makeId();
   assert.ok(validId(id), id);
   assert.equal(makeId(() => [0, 1, 2, 31]), "S-ABC9");

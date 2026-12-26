@@ -1,7 +1,12 @@
 # Questionnaires
 
-All questionnaires are **voluntary and anonymous**. Start every form with:
+All questionnaires are **voluntary**. Form A has no code, so it is anonymous. Forms B and D ask for the participant's code,
+so they are **pseudonymous**: they can be linked to that person's session. Start form A with:
 *"Voluntary and anonymous. You can stop at any time. Answers are only used for my study project (Fontys, minor High Tech AI-Systems)."*
+
+Start forms B and D with:
+*"Voluntary. Your answers are stored under your code, not your name. You can stop at any time, and with your code you can ask me to delete your answers. Answers are only used for my study project (Fontys, minor High Tech AI-Systems)."*
+
 Do not ask for names, student numbers or exact age. Microsoft Forms makes the charts automatically.
 
 | Form | When | Why |

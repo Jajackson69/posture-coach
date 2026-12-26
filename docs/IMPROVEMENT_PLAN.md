@@ -70,7 +70,7 @@ could score well just by learning "late in the session = tired", without using p
 | Step | Plan |
 |---|---|
 | Recruitment | Ask a whole class through the teacher. Participation is voluntary. People can stop any time without giving a reason. No reward linked to the outcome. |
-| Consent | A one-page consent form: what is recorded, what is **not** recorded (no video), anonymous IDs, the right to have data deleted. Signed on paper and kept apart from the data. Check with your teacher whether Fontys needs an ethics check. |
+| Consent | A one-page consent form: what is recorded, what is **not** recorded (no video), codes instead of names (pseudonymous), the right to have data deleted. Signed on paper and kept apart from the data. Check with your teacher whether Fontys needs an ethics check. |
 | Setup | Laptop on a normal table. Webcam at about eye height and 50–70 cm away. Seen from the front, head and both shoulders visible. Light from the front, not a window behind. A photo of the setup (without the participant's face, or with consent). |
 | Duration | 45–60 minutes per participant. Tiredness needs time, so shorter sessions risk nobody pressing T. Same task for everyone. |
 | Start posture | Sit upright, then a 5 s calibration (as now) plus the first 2 minutes as each person's own baseline. |
